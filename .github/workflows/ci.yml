@@ -1,0 +1,81 @@
+name: CI — Build & Deploy
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build both sites
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build docs site
+        run: npm run build:docs
+
+      - name: Build API site
+        run: npm run build:api
+
+      - name: Upload docs artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-out
+          path: apps/docs/out/
+
+      - name: Upload API artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-out
+          path: apps/api/out/
+
+  deploy-docs:
+    name: Deploy docs → docs.lumio.dev
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download docs artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: docs-out
+          path: docs-out/
+
+      - name: Deploy to docs-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.DEPLOY_TOKEN }}
+          external_repository: azziti/docs-pages
+          publish_branch: main
+          publish_dir: docs-out/
+
+  deploy-api:
+    name: Deploy API → api.lumio.dev
+    needs: build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download API artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: api-out
+          path: api-out/
+
+      - name: Deploy to api-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ secrets.DEPLOY_TOKEN }}
+          external_repository: azziti/api-pages
+          publish_branch: main
+          publish_dir: api-out/
