@@ -1,0 +1,12 @@
+{
+  "name": "github-pages-playground",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:docs": "npm run dev -w apps/docs",
+    "dev:api": "npm run dev -w apps/api",
+    "build:docs": "npm run build -w apps/docs",
+    "build:api": "npm run build -w apps/api",
+    "build": "npm run build:docs && npm run build:api"
+  }
+}

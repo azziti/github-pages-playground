@@ -1,0 +1,8 @@
+node_modules
+
+# build output
+.next
+out
+
+# Next.js generated
+next-env.d.ts
