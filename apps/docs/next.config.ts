@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   images: { unoptimized: true },
   outputFileTracingRoot: path.join(__dirname, "../../"),
+  basePath: "/docs-pages",
 };
 
 export default nextConfig;
